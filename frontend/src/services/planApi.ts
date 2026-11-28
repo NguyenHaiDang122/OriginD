@@ -1,5 +1,6 @@
 import axios from "axios";
 import { API_BASE_URL , attachMaintenanceInterceptor } from "../config/api";
+import { getDataCache, setDataCache, clearDataCache } from "../utils/dataCache";
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -34,12 +35,20 @@ export type PlanPayload = {
   is_hidden?: boolean;
 };
 
+export function getCachedPlans(): PlanResource[] | null {
+  return getDataCache<PlanResource[]>("plans_data");
+}
+
 export async function fetchPlans(token?: string | null): Promise<PlanResource[]> {
   const res = await api.get("/plans", {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   const data = res.data?.data ?? res.data;
-  return Array.isArray(data) ? data : [];
+  const list = Array.isArray(data) ? data : [];
+  if (list.length > 0) {
+    setDataCache("plans_data", list);
+  }
+  return list;
 }
 
 export async function upgradeSubscription(token: string, planId: number) {
@@ -57,6 +66,7 @@ export async function createAdminPlan(token: string, payload: PlanPayload) {
   const res = await api.post("/admin/plans", payload, {
     headers: { Authorization: `Bearer ${token}` },
   });
+  clearDataCache("plans_data");
   return res.data?.data ?? res.data;
 }
 
@@ -64,6 +74,7 @@ export async function updateAdminPlan(token: string, planId: number, payload: Pa
   const res = await api.put(`/admin/plans/${planId}`, payload, {
     headers: { Authorization: `Bearer ${token}` },
   });
+  clearDataCache("plans_data");
   return res.data?.data ?? res.data;
 }
 
@@ -71,5 +82,6 @@ export async function deleteAdminPlan(token: string, planId: number) {
   const res = await api.delete(`/admin/plans/${planId}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
+  clearDataCache("plans_data");
   return res.data;
 }

@@ -5,6 +5,7 @@ import NeuronNetwork from "../../components/ui/NeuronNetwork";
 import { fetchTemplates, getCachedTemplates } from "../../services/templateApi";
 import { useAuthStore } from "../../store/authStore";
 import SEO from "../../components/common/SEO";
+import { Image as ImageIcon } from "lucide-react";
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -22,27 +23,25 @@ export default function Dashboard() {
     )
   );
 
-  const [templates, setTemplates] = useState<any[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [templates, setTemplates] = useState<any[]>(() => {
+    const cached = getCachedTemplates();
+    const listCached = Array.isArray((cached as any)?.data)
+      ? (cached as any).data
+      : Array.isArray(cached)
+        ? cached
+        : [];
+    return listCached;
+  });
+  const [loading, setLoading] = useState<boolean>(() => {
+    const cached = getCachedTemplates();
+    const list = Array.isArray((cached as any)?.data) ? (cached as any).data : (Array.isArray(cached) ? cached : []);
+    return list.length === 0;
+  });
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
     async function load() {
-      const cached = getCachedTemplates();
-      if (cached) {
-        const listCached = Array.isArray((cached as any)?.data)
-          ? (cached as any).data
-          : Array.isArray(cached)
-            ? cached
-            : [];
-        if (listCached.length > 0 && mounted) {
-          setTemplates(listCached);
-          setLoading(false);
-        }
-      } else {
-        setLoading(true);
-      }
       try {
         const res = await fetchTemplates(token);
         const list = Array.isArray((res as any)?.data)
@@ -55,6 +54,7 @@ export default function Dashboard() {
           setError(null);
         }
       } catch (err: any) {
+        const cached = getCachedTemplates();
         if (mounted && !cached) {
           setError("Không thể tải danh sách mẫu. Vui lòng thử lại sau.");
         }
@@ -288,8 +288,8 @@ export default function Dashboard() {
                         className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                       />
                     ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-violet-600/20 via-slate-900/80 to-indigo-600/20 p-4 text-center">
-                        <span className="text-3xl mb-1.5 transition-transform duration-300 group-hover:scale-110">🖼️</span>
+                      <div className="flex h-full w-full flex-col items-center justify-center bg-white/5 p-4 text-center">
+                        <ImageIcon size={26} className="text-white/30 mb-1.5 transition-transform duration-300 group-hover:scale-110" />
                         <span className="text-xs font-semibold text-white/70 truncate max-w-full px-2">{tpl.name}</span>
                         <span className="text-[10px] text-white/40 mt-0.5">Chưa có ảnh xem trước</span>
                       </div>

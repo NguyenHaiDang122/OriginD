@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import type {
   DeviceMode,
 } from "../../types/builder";
@@ -131,7 +131,7 @@ export default function BuilderHeader({
           onClick={() => onChangeDeviceMode('desktop')}
           className={`p-1.5 rounded-lg transition ${
             deviceMode === 'desktop'
-              ? 'bg-indigo-600 text-white shadow-sm'
+              ? 'bg-white/20 text-white border border-white/25 shadow-sm'
               : 'text-white/50 hover:text-white hover:bg-white/5'
           }`}
           title="Xem chế độ Máy tính (Desktop)"
@@ -144,7 +144,7 @@ export default function BuilderHeader({
           onClick={() => onChangeDeviceMode('tablet')}
           className={`p-1.5 rounded-lg transition ${
             deviceMode === 'tablet'
-              ? 'bg-indigo-600 text-white shadow-sm'
+              ? 'bg-white/20 text-white border border-white/25 shadow-sm'
               : 'text-white/50 hover:text-white hover:bg-white/5'
           }`}
           title="Xem chế độ Máy tính bảng (Tablet - 768px)"
@@ -157,7 +157,7 @@ export default function BuilderHeader({
           onClick={() => onChangeDeviceMode('mobile')}
           className={`p-1.5 rounded-lg transition ${
             deviceMode === 'mobile'
-              ? 'bg-indigo-600 text-white shadow-sm'
+              ? 'bg-white/20 text-white border border-white/25 shadow-sm'
               : 'text-white/50 hover:text-white hover:bg-white/5'
           }`}
           title="Xem chế độ Điện thoại (Mobile - 375px)"
@@ -224,7 +224,7 @@ export default function BuilderHeader({
           <button
             type="button"
             onClick={onOpenAutoOptimize}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-500 via-pink-500 to-indigo-500 hover:opacity-95 text-white shadow-lg shadow-pink-500/20 transition transform active:scale-95 animate-pulse"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-amber-400/30 bg-amber-500/10 hover:bg-amber-500/20 hover:border-amber-400/50 text-amber-200 transition backdrop-blur-xl shadow-sm transform active:scale-95"
             title="Tự động tối ưu bố cục, màu sắc, chữ và độ tương thích di động"
           >
             <Sparkles size={14} className="animate-spin" />
@@ -237,7 +237,7 @@ export default function BuilderHeader({
         <button
           type="button"
           onClick={onSave}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 text-white transition border border-white/10 shadow-sm"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition border border-white/20 shadow-sm backdrop-blur-xl"
           title="Lưu thiết kế ngay (Ctrl+S)"
         >
           <Save size={14} />
@@ -263,7 +263,7 @@ export default function BuilderHeader({
         <button
           type="button"
           onClick={onOpenPublishModal}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white shadow-lg shadow-indigo-500/25 transition transform active:scale-95"
+          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-white/25 bg-white/15 hover:bg-white/25 hover:border-white/40 text-white shadow-sm transition backdrop-blur-xl transform active:scale-95"
           title="Xuất bản website lên Internet"
         >
           <Rocket size={14} />

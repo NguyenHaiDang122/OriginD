@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\AdminDepositController;
 use App\Http\Controllers\Api\PlanController;
 use App\Http\Controllers\Api\AdminCustomDomainController;
 use App\Http\Controllers\Api\BuilderSiteController;
+use App\Http\Controllers\Api\AiBuilderController;
 
 
 Route::post('/register', [AuthController::class, 'register']);
@@ -37,6 +38,9 @@ Route::get('/settings/popup', [App\Http\Controllers\Api\SettingController::class
 Route::get('/settings/support', [App\Http\Controllers\Api\SettingController::class, 'getSupportSettings']);
 Route::get('/builder-sites/public/{slug}', [BuilderSiteController::class, 'publicShow']);
 
+// AI Landing Page Chat Generator (Groq)
+Route::post('/ai-builder/chat', [AiBuilderController::class, 'chat']);
+
 use App\Http\Controllers\Api\ImageUploadController;
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -55,6 +59,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/landing-pages/{landingPage}', [LandingPageController::class, 'show']);
     Route::put('/landing-pages/{landingPage}', [LandingPageController::class, 'update']);
     Route::delete('/landing-pages/{landingPage}', [LandingPageController::class, 'destroy']);
+
+    // AI Landing Page Publisher
+    Route::post('/ai-builder/publish', [AiBuilderController::class, 'publish']);
 
     // Website Builder
     Route::get('/builder-sites', [BuilderSiteController::class, 'index']);

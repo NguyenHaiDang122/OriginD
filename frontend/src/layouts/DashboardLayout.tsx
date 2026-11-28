@@ -26,12 +26,19 @@ export default function DashboardLayout() {
   }, [token, setUser]);
 
   const isFullScreen = location.pathname === "/web-design";
+  const isAiBuilder = location.pathname === "/ai-builder";
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-950 text-white">
       <Header />
 
-      {isFullScreen ? (
+      {isAiBuilder ? (
+        <main className="flex-1 w-full pt-16 relative overflow-hidden">
+          <Suspense fallback={<PageLoader />}>
+            <Outlet />
+          </Suspense>
+        </main>
+      ) : isFullScreen ? (
         <>
           <main className="flex-1 w-full h-full relative">
             <Suspense fallback={<PageLoader />}>

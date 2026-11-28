@@ -1,4 +1,4 @@
-import type { BuilderElement, ElementType } from "../types/builder";
+﻿import type { BuilderElement, ElementType } from "../types/builder";
 
 export const generateId = (prefix = "elem"): string => {
   return `${prefix}-${Math.random().toString(36).substring(2, 9)}-${Date.now().toString(36)}`;
@@ -291,7 +291,7 @@ export function createDefaultElement(type: ElementType): BuilderElement {
           icon: 'ArrowRight',
         },
         styles: {
-          backgroundColor: '#6366f1',
+          backgroundColor: 'rgba(255, 255, 255, 0.08)',
           color: '#ffffff',
           fontSize: '15px',
           fontWeight: '600',
@@ -299,9 +299,11 @@ export function createDefaultElement(type: ElementType): BuilderElement {
           paddingBottom: '12px',
           paddingLeft: '28px',
           paddingRight: '28px',
-          borderRadius: '10px',
-          borderStyle: 'none',
-          boxShadow: '0 10px 20px -5px rgba(99, 102, 241, 0.4)',
+          borderRadius: '12px',
+          borderStyle: 'solid',
+          borderWidth: '1px',
+          borderColor: 'rgba(255, 255, 255, 0.25)',
+          boxShadow: '0 4px 20px rgba(255, 255, 255, 0.05)',
         },
       };
 

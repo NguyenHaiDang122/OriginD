@@ -1,6 +1,7 @@
 import axios from "axios";
 import { API_BASE_URL, attachMaintenanceInterceptor } from "../config/api";
 import type { BuilderSite, BuilderElement, BuilderSiteSettings } from "../types/builder";
+import { getDataCache, setDataCache, clearDataCache } from "../utils/dataCache";
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -14,9 +15,19 @@ const authHeader = (token: string | null) => ({
   },
 });
 
+const BUILDER_SITES_KEY = "builder_sites_data";
+
+export function getCachedBuilderSites(): BuilderSite[] | null {
+  return getDataCache<BuilderSite[]>(BUILDER_SITES_KEY);
+}
+
 export async function fetchBuilderSites(token: string | null): Promise<BuilderSite[]> {
   const res = await api.get('/builder-sites', authHeader(token));
-  return res.data.data;
+  const data = res.data?.data;
+  if (Array.isArray(data)) {
+    setDataCache(BUILDER_SITES_KEY, data);
+  }
+  return data;
 }
 
 export async function createBuilderSite(
@@ -29,6 +40,7 @@ export async function createBuilderSite(
   token: string | null
 ): Promise<BuilderSite> {
   const res = await api.post('/builder-sites', payload, authHeader(token));
+  clearDataCache("builder_sites_");
   return res.data.data;
 }
 
@@ -50,11 +62,13 @@ export async function updateBuilderSite(
   token: string | null
 ): Promise<BuilderSite> {
   const res = await api.put(`/builder-sites/${id}`, payload, authHeader(token));
+  clearDataCache("builder_sites_");
   return res.data.data;
 }
 
 export async function deleteBuilderSite(id: number | string, token: string | null): Promise<void> {
   await api.delete(`/builder-sites/${id}`, authHeader(token));
+  clearDataCache("builder_sites_");
 }
 
 export async function publishBuilderSite(
@@ -63,16 +77,19 @@ export async function publishBuilderSite(
   token: string | null
 ): Promise<BuilderSite> {
   const res = await api.post(`/builder-sites/${id}/publish`, payload, authHeader(token));
+  clearDataCache("builder_sites_");
   return res.data.data;
 }
 
 export async function unpublishBuilderSite(id: number | string, token: string | null): Promise<BuilderSite> {
   const res = await api.post(`/builder-sites/${id}/unpublish`, {}, authHeader(token));
+  clearDataCache("builder_sites_");
   return res.data.data;
 }
 
 export async function duplicateBuilderSite(id: number | string, token: string | null): Promise<BuilderSite> {
   const res = await api.post(`/builder-sites/${id}/duplicate`, {}, authHeader(token));
+  clearDataCache("builder_sites_");
   return res.data.data;
 }
 

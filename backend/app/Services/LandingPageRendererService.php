@@ -50,7 +50,11 @@ class LandingPageRendererService
                 }
 
                 $startTime = microtime(true);
-                $html = $this->renderPreview($page->template, $page->data ?? []);
+                if (!empty($page->data['custom_html'])) {
+                    $html = $page->data['custom_html'];
+                } else {
+                    $html = $this->renderPreview($page->template, $page->data ?? []);
+                }
                 $buildTime = microtime(true) - $startTime;
                 
                 Metrics::histogram('landing_page.build_time', round($buildTime * 1000, 2));

@@ -8,12 +8,14 @@ import {
   fetchMyLandingPages,
   fetchLandingPage,
   updateLandingPage,
+  getCachedMyLandingPages,
 } from "../../services/landingPageApi";
 import { previewTemplate } from "../../services/landingPageRenderApi";
 import { PAGE_BASE_URL } from "../../config/api";
 import { renewService } from "../../services/depositApi";
 import DepositModal from "../../components/common/DepositModal";
 import { uploadImage } from "../../services/uploadApi";
+import { Monitor, Smartphone } from "lucide-react";
 
 function FakeStatRow({
   label,
@@ -36,16 +38,15 @@ export default function Stats() {
 
 
   const [pages, setPages] = useState<any[]>(() => {
-    try {
-      const raw = sessionStorage.getItem("cached_user_pages");
-      if (raw) return JSON.parse(raw);
-    } catch(e) {}
-    return [];
+    return getCachedMyLandingPages() || [];
   });
   const [loading, setLoading] = useState(pages.length === 0);
   const [error, setError] = useState<string | null>(null);
 
-  const [selectedPage, setSelectedPage] = useState<any | null>(null);
+  const [selectedPage, setSelectedPage] = useState<any | null>(() => {
+    const initialPages = getCachedMyLandingPages() || [];
+    return initialPages.length > 0 ? initialPages[0] : null;
+  });
 
   // Edit Modal/Panel State
   const [editingPage, setEditingPage] = useState<any | null>(null);
@@ -100,9 +101,6 @@ export default function Stats() {
       const res = await fetchMyLandingPages(token);
       const list = Array.isArray((res as any)?.data) ? (res as any).data : Array.isArray(res) ? res : [];
       setPages(list ?? []);
-      try {
-        sessionStorage.setItem("cached_user_pages", JSON.stringify(list ?? []));
-      } catch (e) {}
       if (list?.length > 0 && !selectedPage) {
         setSelectedPage(list[0]);
       }
@@ -437,28 +435,30 @@ export default function Stats() {
                   ) : null}
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center rounded-xl border border-white/10 bg-white/5 p-1 gap-1">
                   <button
                     type="button"
                     onClick={() => setEditViewMode("desktop")}
-                    className={`px-3 py-1.5 text-xs rounded-xl font-medium transition-all ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg font-medium transition ${
                       editViewMode === "desktop"
-                        ? "bg-white/20 text-white shadow-lg border border-white/30"
-                        : "bg-white/5 text-white/60 hover:text-white border border-white/10"
+                        ? "bg-white/15 text-white border border-white/20 shadow-sm"
+                        : "text-white/60 hover:text-white hover:bg-white/5"
                     }`}
                   >
-                    Desktop
+                    <Monitor size={14} />
+                    <span>Desktop</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditViewMode("mobile")}
-                    className={`px-3 py-1.5 text-xs rounded-xl font-medium transition-all ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg font-medium transition ${
                       editViewMode === "mobile"
-                        ? "bg-white/20 text-white shadow-lg border border-white/30"
-                        : "bg-white/5 text-white/60 hover:text-white border border-white/10"
+                        ? "bg-white/15 text-white border border-white/20 shadow-sm"
+                        : "text-white/60 hover:text-white hover:bg-white/5"
                     }`}
                   >
-                    Mobile
+                    <Smartphone size={14} />
+                    <span>Mobile</span>
                   </button>
                 </div>
               </div>

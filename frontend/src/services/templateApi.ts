@@ -1,5 +1,6 @@
 import axios from "axios";
 import { API_BASE_URL , attachMaintenanceInterceptor } from "../config/api";
+import { getDataCache, setDataCache, clearDataCache } from "../utils/dataCache";
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -61,11 +62,14 @@ export async function uploadTemplate(payload: UploadTemplatePayload, token?: str
     },
   });
 
+  clearDataCache("templates_");
+  clearDataCache("admin_templates_");
+
   return res.data as { data: TemplateResource } | TemplateResource;
 }
 
 export function getCachedTemplates() {
-  return null;
+  return getDataCache<any>("templates_data");
 }
 
 export async function fetchTemplates(token?: string | null) {
@@ -75,11 +79,15 @@ export async function fetchTemplates(token?: string | null) {
     },
   });
 
-  try {
-    sessionStorage.removeItem("cached_templates_data");
-  } catch (e) {}
+  if (res.data) {
+    setDataCache("templates_data", res.data);
+  }
 
   return res.data;
+}
+
+export function getCachedAdminTemplates() {
+  return getDataCache<any>("admin_templates_data");
 }
 
 export async function fetchAdminTemplates(token?: string | null) {
@@ -88,6 +96,10 @@ export async function fetchAdminTemplates(token?: string | null) {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   });
+
+  if (res.data) {
+    setDataCache("admin_templates_data", res.data);
+  }
 
   return res.data;
 }
@@ -115,6 +127,9 @@ export async function updateTemplate(
         },
       }));
 
+  clearDataCache("templates_");
+  clearDataCache("admin_templates_");
+
   return res.data;
 }
 
@@ -125,6 +140,8 @@ export async function deleteTemplate(id: number, token?: string | null) {
     },
   });
 
+  clearDataCache("templates_");
+  clearDataCache("admin_templates_");
+
   return res.data;
 }
-

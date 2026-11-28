@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "../../store/authStore";
-import { fetchPlans, upgradeSubscription } from "../../services/planApi";
+import { fetchPlans, getCachedPlans, upgradeSubscription } from "../../services/planApi";
 import type { PlanResource } from "../../services/planApi";
 import { fetchDeposits } from "../../services/depositApi";
 import { fetchMe } from "../../services/meApi";
@@ -12,8 +12,8 @@ export default function Upgrade() {
   const user = useAuthStore((s) => s.user) as any;
   const setUser = useAuthStore((s) => s.setUser);
 
-  const [plans, setPlans] = useState<PlanResource[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [plans, setPlans] = useState<PlanResource[]>(() => getCachedPlans() || []);
+  const [loading, setLoading] = useState(() => (getCachedPlans() || []).length === 0);
   const [upgradingId, setUpgradingId] = useState<number | null>(null);
   const [isDepositOpen, setIsDepositOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +26,9 @@ export default function Upgrade() {
   }>({ isOpen: false, type: "confirm", plan: null });
 
   const loadAll = async () => {
-    setLoading(true);
+    if (plans.length === 0) {
+      setLoading(true);
+    }
     setError(null);
     try {
       const data = await fetchPlans(token);

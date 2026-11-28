@@ -1,5 +1,6 @@
 import axios from "axios";
-import { API_BASE_URL , attachMaintenanceInterceptor } from "../config/api";
+import { API_BASE_URL, attachMaintenanceInterceptor } from "../config/api";
+import { getDataCache, setDataCache, clearDataCache } from "../utils/dataCache";
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -13,6 +14,12 @@ export type CreateLandingPagePayload = {
   data: Record<string, any>;
 };
 
+const LANDING_PAGES_KEY = "user_landing_pages_data";
+
+export function getCachedMyLandingPages(): any[] | null {
+  return getDataCache<any[]>(LANDING_PAGES_KEY);
+}
+
 export async function createLandingPage(
   templateId: number,
   payload: CreateLandingPagePayload,
@@ -23,7 +30,7 @@ export async function createLandingPage(
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   });
-
+  clearDataCache("user_landing_pages_");
   return res.data;
 }
 
@@ -33,7 +40,12 @@ export async function fetchMyLandingPages(token: string | null) {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   });
-  return res.data;
+  const data = res.data;
+  const list = Array.isArray(data?.data) ? data.data : Array.isArray(data) ? data : [];
+  if (Array.isArray(list)) {
+    setDataCache(LANDING_PAGES_KEY, list);
+  }
+  return data;
 }
 
 export async function fetchLandingPage(id: number, token: string | null) {
@@ -55,6 +67,7 @@ export async function updateLandingPage(
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   });
+  clearDataCache("user_landing_pages_");
   return res.data;
 }
 
@@ -64,5 +77,6 @@ export async function deleteLandingPage(id: number, token: string | null) {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   });
+  clearDataCache("user_landing_pages_");
   return res.data;
 }

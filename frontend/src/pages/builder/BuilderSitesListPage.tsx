@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import type {
   BuilderSite,
@@ -8,6 +8,7 @@ import {
   createBuilderSite,
   deleteBuilderSite,
   duplicateBuilderSite,
+  getCachedBuilderSites,
 } from "../../services/builderApi";
 import { useAuthStore } from "../../store/authStore";
 import GlassCard from "../../components/common/GlassCard";
@@ -31,8 +32,8 @@ export default function BuilderSitesListPage() {
   const navigate = useNavigate();
   const token = useAuthStore((s) => s.token);
 
-  const [sites, setSites] = useState<BuilderSite[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [sites, setSites] = useState<BuilderSite[]>(() => getCachedBuilderSites() || []);
+  const [loading, setLoading] = useState(() => !getCachedBuilderSites());
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
 
@@ -43,12 +44,14 @@ export default function BuilderSitesListPage() {
   const [creating, setCreating] = useState(false);
   const [copiedId, setCopiedId] = useState<number | null>(null);
 
-  const loadSites = async () => {
+  const loadSites = async (showLoading = false) => {
     if (!token) {
       setLoading(false);
       return;
     }
-    setLoading(true);
+    if (showLoading) {
+      setLoading(true);
+    }
     try {
       const data = await fetchBuilderSites(token);
       setSites(Array.isArray(data) ? data : []);
@@ -61,7 +64,7 @@ export default function BuilderSitesListPage() {
   };
 
   useEffect(() => {
-    loadSites();
+    loadSites(sites.length === 0);
   }, [token]);
 
   const handleCreateSite = async (e: React.FormEvent) => {
@@ -156,7 +159,7 @@ export default function BuilderSitesListPage() {
               }
               setIsCreateOpen(true);
             }}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white font-bold text-sm shadow-xl shadow-indigo-500/25 transition transform hover:-translate-y-0.5 active:translate-y-0 shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-white/20 bg-white/10 hover:bg-white/20 hover:border-white/35 text-white font-semibold text-sm backdrop-blur-xl shadow-lg shadow-white/5 transition transform hover:-translate-y-0.5 active:translate-y-0 shrink-0"
           >
             <Plus size={18} />
             <span>Tạo Website Mới</span>
@@ -198,8 +201,8 @@ export default function BuilderSitesListPage() {
             <div className="text-rose-400 font-semibold mb-2">{error}</div>
             <button
               type="button"
-              onClick={loadSites}
-              className="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold"
+              onClick={() => loadSites(true)}
+              className="px-5 py-2 rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold backdrop-blur-xl transition"
             >
               Thử lại
             </button>
@@ -224,7 +227,7 @@ export default function BuilderSitesListPage() {
                 }
                 setIsCreateOpen(true);
               }}
-              className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-lg shadow-indigo-600/30 transition"
+              className="px-6 py-2.5 rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 hover:border-white/35 text-white text-sm font-semibold backdrop-blur-xl shadow-lg transition"
             >
               Tạo website ngay
             </button>
@@ -329,7 +332,7 @@ export default function BuilderSitesListPage() {
                   <button
                     type="button"
                     onClick={() => navigate(`/builder/${site.id}`)}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition shadow-md shadow-indigo-600/20"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 hover:border-white/35 text-white text-xs font-semibold backdrop-blur-xl transition shadow-sm"
                   >
                     <Edit size={14} />
                     <span>Thiết kế</span>
@@ -469,7 +472,7 @@ export default function BuilderSitesListPage() {
                 <button
                   type="submit"
                   disabled={creating || !newTitle.trim()}
-                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white text-xs font-bold transition shadow-lg shadow-indigo-500/25 disabled:opacity-50"
+                  className="px-6 py-2.5 rounded-xl border border-white/25 bg-white/15 hover:bg-white/25 hover:border-white/40 text-white text-xs font-semibold backdrop-blur-xl transition shadow-lg disabled:opacity-50"
                 >
                   {creating ? 'Đang khởi tạo...' : 'Bắt Đầu Thiết Kế Ngay'}
                 </button>

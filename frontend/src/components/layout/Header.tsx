@@ -1,27 +1,57 @@
-import { useState, useEffect } from "react";
-import { LogOut } from "lucide-react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import {
+  LogOut,
+  ChevronDown,
+  LayoutTemplate,
+  Layers,
+  Sparkles,
+  User,
+  ShieldCheck,
+  Menu,
+  X,
+  Bot,
+} from "lucide-react";
+import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "../../store/authStore";
 import { fetchDeposits, checkSepayDeposit } from "../../services/depositApi";
 import DepositModal from "../common/DepositModal";
 
-const menus = [
-  { name: "Trang Chủ", path: "/" },
-  { name: "Chọn Mẫu", path: "/templates" },
-  { name: "Thống Kê", path: "/stats" },
-  { name: "Hỗ Trợ", path: "/support" },
-  { name: "Nâng Hạng", path: "/upgrade" },
-  { name: "Website Builder", path: "/builder" },
-  { name: "Dịch Vụ Thiết Kế", path: "/web-design" },
-];
-
 export default function Header() {
   const navigate = useNavigate();
+  const location = useLocation();
   const token = useAuthStore((s) => s.token);
   const user = useAuthStore((s) => s.user) as any;
   const logout = useAuthStore((s) => s.logout);
+
   const [isDepositOpen, setIsDepositOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isCreateMenuOpen, setIsCreateMenuOpen] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+
+  const createMenuRef = useRef<HTMLDivElement>(null);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+
+  // Đóng dropdown khi click ra ngoài
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (createMenuRef.current && !createMenuRef.current.contains(target)) {
+        setIsCreateMenuOpen(false);
+      }
+      if (userMenuRef.current && !userMenuRef.current.contains(target)) {
+        setIsUserMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Đóng dropdown khi chuyển trang
+  useEffect(() => {
+    setIsCreateMenuOpen(false);
+    setIsUserMenuOpen(false);
+    setIsMobileMenuOpen(false);
+  }, [location.pathname]);
 
   const refreshHeaderBalance = () => {
     if (token) {
@@ -40,7 +70,6 @@ export default function Header() {
     const lastTime = Number(sessionStorage.getItem("last_sepay_check") || 0);
     const isPaymentRedirect = window.location.search.includes("payment=");
 
-    // Chỉ check SePay tự động tối đa 1 lần mỗi 60 giây hoặc khi vừa chuyển hướng từ trang thanh toán về
     if (!isPaymentRedirect && nowTime - lastTime < 60000) {
       return;
     }
@@ -52,7 +81,6 @@ export default function Header() {
         const pendingList = list.filter((d: any) => d.status === "pending");
         if (pendingList.length === 0) return;
 
-        // Chỉ kiểm tra đơn pending gần nhất (tạo trong vòng 30 phút) để tránh lặp gọi API chậm
         const latestPending = pendingList[0];
         if (!latestPending) return;
 
@@ -84,181 +112,491 @@ export default function Header() {
     navigate("/login");
   }
 
+  // Kiểm tra active cho mục "Tạo Website"
+  const isCreateActive = ["/ai-builder", "/templates", "/builder", "/web-design"].some(
+    (p) => location.pathname === p || location.pathname.startsWith(p + "/")
+  );
+
+  const userInitial = (user?.name || user?.email || "U").charAt(0).toUpperCase();
+
   return (
     <>
-      <header className="fixed top-0 left-0 z-50 w-full border-b border-white/10 bg-white/10 backdrop-blur-2xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 lg:px-8">
+      <header className="fixed top-0 left-0 z-50 w-full border-b border-white/10 bg-slate-950/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Logo */}
-          <NavLink to="/" className="flex items-center gap-1.5">
-            <span className="text-3xl font-black tracking-tighter text-white/95">
+          <NavLink to="/" className="flex items-center gap-2">
+            <span className="text-2xl sm:text-3xl font-black tracking-tighter text-white">
               OriginD
             </span>
           </NavLink>
 
-          {/* Menu (tất cả cùng kiểu) */}
-          <nav className="hidden lg:flex items-center gap-8 text-[15px] font-medium">
-            {menus.map((item) => (
-              <NavLink key={item.path} to={item.path}>
-                {({ isActive }) => (
-                  <div
-                    className={`group relative py-5 transition-all duration-300 ${
-                      isActive
-                        ? "text-white"
-                        : "text-white/70 hover:text-white"
+          {/* Menu chính (5 mục gọn gàng, basic) */}
+          <nav className="hidden lg:flex items-center gap-8 text-[14px] font-medium">
+            {/* 1. Trang Chủ */}
+            <NavLink to="/">
+              {({ isActive }) => (
+                <div
+                  className={`group relative py-5 transition-all duration-300 ${
+                    isActive ? "text-white" : "text-white/70 hover:text-white"
+                  }`}
+                >
+                  Trang Chủ
+                  <span
+                    className={`absolute bottom-0 left-0 h-0.5 bg-white transition-all duration-300 ${
+                      isActive ? "w-full" : "w-0 group-hover:w-full"
                     }`}
+                  />
+                </div>
+              )}
+            </NavLink>
+
+            {/* 2. Tạo Website (Dropdown phẳng, basic) */}
+            <div ref={createMenuRef} className="relative py-5">
+              <button
+                type="button"
+                onClick={() => setIsCreateMenuOpen(!isCreateMenuOpen)}
+                className={`group flex items-center gap-1.5 transition-all duration-300 outline-none ${
+                  isCreateActive || isCreateMenuOpen ? "text-white" : "text-white/70 hover:text-white"
+                }`}
+              >
+                <span>Tạo Website</span>
+                <ChevronDown
+                  size={14}
+                  className={`transition-transform duration-200 ${
+                    isCreateMenuOpen ? "rotate-180 text-white" : "text-white/60 group-hover:text-white"
+                  }`}
+                />
+                <span
+                  className={`absolute bottom-0 left-0 h-0.5 bg-white transition-all duration-300 ${
+                    isCreateActive ? "w-full" : "w-0 group-hover:w-full"
+                  }`}
+                />
+              </button>
+
+              {/* Menu Dropdown Tạo Website */}
+              {isCreateMenuOpen && (
+                <div className="absolute top-full left-0 mt-1 w-56 rounded-xl border border-white/10 bg-slate-900/95 p-1.5 shadow-2xl backdrop-blur-xl animate-in fade-in duration-100 z-50">
+                  <NavLink
+                    to="/ai-builder"
+                    onClick={() => setIsCreateMenuOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs transition ${
+                        isActive
+                          ? "bg-white/10 text-white font-medium"
+                          : "text-white/80 hover:bg-white/5 hover:text-white"
+                      }`
+                    }
                   >
-                    {item.name}
+                    <Bot size={14} className="text-indigo-400" />
+                    <span className="flex items-center justify-between w-full">
+                      <span>AI Builder (Chat)</span>
+                      <span className="rounded-full bg-indigo-500/25 px-1.5 py-0.2 text-[9px] font-bold text-indigo-300 border border-indigo-500/30">Mới</span>
+                    </span>
+                  </NavLink>
 
-                    <span
-                      className={`absolute bottom-0 left-0 h-0.5 bg-white transition-all duration-300 ${
-                        isActive ? "w-full" : "w-0 group-hover:w-full"
-                      }`}
-                    />
-                  </div>
-                )}
-              </NavLink>
-            ))}
+                  <NavLink
+                    to="/templates"
+                    onClick={() => setIsCreateMenuOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs transition ${
+                        isActive
+                          ? "bg-white/10 text-white"
+                          : "text-white/75 hover:bg-white/5 hover:text-white"
+                      }`
+                    }
+                  >
+                    <LayoutTemplate size={14} className="text-white/50" />
+                    <span>Kho Mẫu Template</span>
+                  </NavLink>
 
-            {token && (
-              <NavLink to="/profile">
-                {({ isActive }) => (
-                  <div
-                    className={`group relative py-5 transition-all duration-300 ${
-                      isActive ? "text-white" : "text-white/70 hover:text-white"
+                  <NavLink
+                    to="/builder"
+                    onClick={() => setIsCreateMenuOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs transition ${
+                        isActive
+                          ? "bg-white/10 text-white"
+                          : "text-white/75 hover:bg-white/5 hover:text-white"
+                      }`
+                    }
+                  >
+                    <Layers size={14} className="text-white/50" />
+                    <span>Website Builder</span>
+                  </NavLink>
+
+                  <NavLink
+                    to="/web-design"
+                    onClick={() => setIsCreateMenuOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs transition ${
+                        isActive
+                          ? "bg-white/10 text-white"
+                          : "text-white/75 hover:bg-white/5 hover:text-white"
+                      }`
+                    }
+                  >
+                    <Sparkles size={14} className="text-white/50" />
+                    <span>Dịch Vụ Thiết Kế</span>
+                  </NavLink>
+                </div>
+              )}
+            </div>
+
+            {/* 3. Trang Của Tôi */}
+            <NavLink to="/stats">
+              {({ isActive }) => (
+                <div
+                  className={`group relative py-5 transition-all duration-300 ${
+                    isActive ? "text-white" : "text-white/70 hover:text-white"
+                  }`}
+                >
+                  Trang Của Tôi
+                  <span
+                    className={`absolute bottom-0 left-0 h-0.5 bg-white transition-all duration-300 ${
+                      isActive ? "w-full" : "w-0 group-hover:w-full"
                     }`}
-                  >
-                    Hồ sơ
-                    <span
-                      className={`absolute bottom-0 left-0 h-0.5 bg-white transition-all duration-300 ${
-                        isActive ? "w-full" : "w-0 group-hover:w-full"
-                      }`}
-                    />
-                  </div>
-                )}
-              </NavLink>
-            )}
+                  />
+                </div>
+              )}
+            </NavLink>
+
+            {/* 4. Nâng Hạng */}
+            <NavLink to="/upgrade">
+              {({ isActive }) => (
+                <div
+                  className={`group relative py-5 transition-all duration-300 ${
+                    isActive ? "text-white" : "text-white/70 hover:text-white"
+                  }`}
+                >
+                  Nâng Hạng
+                  <span
+                    className={`absolute bottom-0 left-0 h-0.5 bg-white transition-all duration-300 ${
+                      isActive ? "w-full" : "w-0 group-hover:w-full"
+                    }`}
+                  />
+                </div>
+              )}
+            </NavLink>
+
+            {/* 5. Hỗ Trợ */}
+            <NavLink to="/support">
+              {({ isActive }) => (
+                <div
+                  className={`group relative py-5 transition-all duration-300 ${
+                    isActive ? "text-white" : "text-white/70 hover:text-white"
+                  }`}
+                >
+                  Hỗ Trợ
+                  <span
+                    className={`absolute bottom-0 left-0 h-0.5 bg-white transition-all duration-300 ${
+                      isActive ? "w-full" : "w-0 group-hover:w-full"
+                    }`}
+                  />
+                </div>
+              )}
+            </NavLink>
           </nav>
 
-          {/* Auth icon */}
+          {/* Cụm góc phải: Basic, tối giản, không màu mè */}
           <div className="hidden lg:flex items-center gap-3">
             {!token ? (
               <NavLink
                 to="/login"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 font-semibold text-white/90 backdrop-blur-xl hover:bg-white/10"
+                className="rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 px-4 py-2 text-xs font-semibold text-white/90 backdrop-blur-md transition"
               >
-                <span className="hidden lg:inline">Đăng nhập</span>
+                Đăng nhập
               </NavLink>
             ) : (
               <div className="flex items-center gap-2.5">
-                {isAdmin && (
-                  <NavLink
-                    to="/admin"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-violet-400/30 bg-violet-500/15 px-3 py-2 font-semibold text-violet-200 backdrop-blur-xl hover:bg-violet-500/25 transition shadow-sm"
-                    title="Trung tâm Quản trị Admin"
-                  >
-                    <span className="text-sm">ADMIN</span>
-                  </NavLink>
-                )}
-
+                {/* Nút Nạp tiền basic */}
                 <button
                   type="button"
                   onClick={() => setIsDepositOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-transparent px-4 py-2 text-xs font-semibold text-white/90 hover:scale-105 hover:bg-white/5 backdrop-blur-md transition-all shadow-sm hover:shadow-[0_0_15px_rgba(255,255,255,0.1)]"
+                  className="rounded-xl border border-white/10 bg-transparent hover:bg-white/5 px-3.5 py-2 text-xs font-medium text-white/90 transition flex items-center gap-1.5"
                   title="Nạp tiền vào tài khoản"
                 >
-                  <span>Nạp tiền</span>
-                  {user?.balance !== undefined ? (
-                    <span className="font-extrabold text-emerald-300 text-[11px] ml-1">
-                      {Number(user.balance).toLocaleString("vi-VN")} đ
-                    </span>
-                  ) : null}
+                  <span>Nạp tiền:</span>
+                  <span className="font-semibold text-emerald-400">
+                    {Number(user?.balance || 0).toLocaleString("vi-VN")} đ
+                  </span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={onLogout}
-                  title="Đăng xuất"
-                  className="inline-flex items-center justify-center rounded-xl border border-slate-700/80 bg-transparent px-3 py-2 font-semibold text-slate-400 backdrop-blur-xl hover:bg-slate-800/50 hover:text-white transition hover:border-slate-600"
-                >
-                  <LogOut size={18} />
-                </button>
+                {/* User Dropdown basic: Avatar tròn xám kính + Tên + Mũi tên */}
+                <div ref={userMenuRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                    className="flex items-center gap-2 rounded-xl border border-white/10 bg-transparent hover:bg-white/5 px-2.5 py-1.5 transition outline-none"
+                  >
+                    <div className="w-7 h-7 rounded-full bg-white/10 border border-white/15 text-white/90 font-semibold text-xs flex items-center justify-center shrink-0">
+                      {userInitial}
+                    </div>
+                    <span className="text-xs font-medium text-white/90 max-w-[90px] truncate">
+                      {user?.name || "Tài khoản"}
+                    </span>
+                    <ChevronDown
+                      size={13}
+                      className={`text-white/40 transition-transform duration-200 ${
+                        isUserMenuOpen ? "rotate-180 text-white/80" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {/* Dropdown Menu phẳng, tối giản */}
+                  {isUserMenuOpen && (
+                    <div className="absolute right-0 top-full mt-2 w-52 rounded-xl border border-white/10 bg-slate-900/95 p-1.5 shadow-xl backdrop-blur-xl animate-in fade-in duration-100 z-50">
+                      <div className="px-3 py-2 border-b border-white/10 mb-1">
+                        <div className="text-xs font-semibold text-white truncate">
+                          {user?.name || "Tài khoản"}
+                        </div>
+                        <div className="text-[11px] text-white/45 truncate">
+                          {user?.email}
+                        </div>
+                      </div>
+
+                      <div className="space-y-0.5 text-xs">
+                        <NavLink
+                          to="/profile"
+                          onClick={() => setIsUserMenuOpen(false)}
+                          className={({ isActive }) =>
+                            `flex items-center gap-2 rounded-lg px-3 py-2 transition ${
+                              isActive
+                                ? "bg-white/10 text-white font-medium"
+                                : "text-white/70 hover:bg-white/5 hover:text-white"
+                            }`
+                          }
+                        >
+                          <User size={14} className="text-white/40" />
+                          <span>Hồ sơ cá nhân</span>
+                        </NavLink>
+
+                        {isAdmin && (
+                          <NavLink
+                            to="/admin"
+                            onClick={() => setIsUserMenuOpen(false)}
+                            className="flex items-center gap-2 rounded-lg px-3 py-2 text-violet-300 hover:bg-white/5 transition"
+                          >
+                            <ShieldCheck size={14} className="text-violet-400" />
+                            <span>Trang Quản Trị</span>
+                          </NavLink>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsUserMenuOpen(false);
+                            onLogout();
+                          }}
+                          className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-white/70 hover:bg-white/5 hover:text-rose-400 transition"
+                        >
+                          <LogOut size={14} className="text-white/40" />
+                          <span>Đăng xuất</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>
 
-          {/* Mobile Menu Toggle */}
+          {/* Nút Menu Mobile */}
           <button
             onClick={() => setIsMobileMenuOpen(true)}
             className="lg:hidden p-2 text-white/80 hover:text-white transition"
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            <Menu size={22} />
           </button>
         </div>
       </header>
 
-      {/* Mobile Menu Drawer */}
-      <div className={`fixed inset-0 z-[100] transition-opacity duration-300 lg:hidden ${isMobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}>
-        <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)} />
-        
-        <div className={`absolute top-0 right-0 w-64 h-full bg-[#0b1221] border-l border-white/10 shadow-2xl transition-transform duration-300 transform ${isMobileMenuOpen ? "translate-x-0" : "translate-x-full"} flex flex-col p-5`}>
-          <div className="flex justify-between items-center mb-6">
-            <span className="font-bold text-white text-lg tracking-wide">Menu</span>
-            <button onClick={() => setIsMobileMenuOpen(false)} className="text-white/50 hover:text-white p-1">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      {/* Drawer Menu Mobile */}
+      <div
+        className={`fixed inset-0 z-[100] transition-opacity duration-300 lg:hidden ${
+          isMobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        }`}
+      >
+        <div
+          className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+
+        <div
+          className={`absolute top-0 right-0 w-64 h-full bg-slate-900 border-l border-white/10 shadow-2xl transition-transform duration-300 transform ${
+            isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
+          } flex flex-col p-5`}
+        >
+          {/* Header Drawer */}
+          <div className="flex justify-between items-center mb-5 pb-3 border-b border-white/10">
+            <span className="font-bold text-white text-base tracking-wide">Menu</span>
+            <button
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="text-white/60 hover:text-white p-1"
+            >
+              <X size={18} />
             </button>
           </div>
-          
-          <div className="flex flex-col gap-3 overflow-y-auto pb-6">
-            {menus.map(m => (
-              <NavLink
-                key={m.path}
-                to={m.path}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className={({ isActive }) => `block px-4 py-2.5 rounded-xl text-sm font-semibold transition ${isActive ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/5 hover:text-white/90"}`}
-              >
-                {m.name}
-              </NavLink>
-            ))}
-            {token && (
-              <NavLink to="/profile" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `block px-4 py-2.5 rounded-xl text-sm font-semibold transition ${isActive ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/5 hover:text-white/90"}`}>
-                Hồ sơ
-              </NavLink>
-            )}
-            
-            <div className="h-px bg-white/10 my-2" />
-            
-            {!token ? (
-              <NavLink to="/login" onClick={() => setIsMobileMenuOpen(false)} className="px-4 py-2.5 rounded-xl text-sm font-semibold text-white/90 bg-white/5 border border-white/10 flex items-center gap-2 hover:bg-white/10 transition">
-                Đăng nhập
-              </NavLink>
-            ) : (
-              <div className="flex flex-col gap-3">
-                {isAdmin && (
-                  <NavLink to="/admin" onClick={() => setIsMobileMenuOpen(false)} className="px-4 py-2.5 rounded-xl text-sm font-semibold text-violet-300 bg-violet-500/15 border border-violet-500/30 hover:bg-violet-500/25 transition">
-                    ADMIN
-                  </NavLink>
-                )}
-                
-                <button
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    setIsDepositOpen(true);
-                  }}
-                  className="w-full text-left px-4 py-2.5 rounded-xl border border-white/10 bg-transparent text-sm font-semibold text-white/90 transition hover:bg-white/5 flex items-center"
-                >
-                  Nạp
-                  {user?.balance !== undefined && (
-                    <span className="font-extrabold text-emerald-300 text-[11px] ml-1">
-                      {Number(user.balance).toLocaleString("vi-VN")} đ
-                    </span>
-                  )}
-                </button>
 
-                <button onClick={() => { onLogout(); setIsMobileMenuOpen(false); }} className="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-400 bg-transparent border border-slate-700/80 flex items-center gap-2 hover:bg-slate-800/50 hover:text-white hover:border-slate-600 transition">
-                  <LogOut size={18} /> Đăng xuất
-                </button>
+          {/* Danh sách mục Mobile */}
+          <div className="flex-1 flex flex-col gap-1.5 overflow-y-auto">
+            <NavLink
+              to="/"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className={({ isActive }) =>
+                `px-3 py-2 rounded-lg text-xs font-medium transition ${
+                  isActive ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/5 hover:text-white"
+                }`
+              }
+            >
+              Trang Chủ
+            </NavLink>
+
+            <div className="mt-2 mb-1">
+              <div className="text-[10px] font-semibold text-white/40 uppercase tracking-wider px-3 mb-1">
+                Tạo Website
               </div>
-            )}
+              <div className="space-y-0.5 pl-2">
+                <NavLink
+                  to="/ai-builder"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs text-white/80 hover:bg-white/5 hover:text-white transition"
+                >
+                  <Bot size={13} className="text-indigo-400" />
+                  <span>AI Builder (Chat)</span>
+                </NavLink>
+
+                <NavLink
+                  to="/templates"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs text-white/70 hover:bg-white/5 hover:text-white transition"
+                >
+                  <LayoutTemplate size={13} className="text-white/40" />
+                  <span>Kho Mẫu Template</span>
+                </NavLink>
+
+                <NavLink
+                  to="/builder"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs text-white/70 hover:bg-white/5 hover:text-white transition"
+                >
+                  <Layers size={13} className="text-white/40" />
+                  <span>Website Builder</span>
+                </NavLink>
+
+                <NavLink
+                  to="/web-design"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs text-white/70 hover:bg-white/5 hover:text-white transition"
+                >
+                  <Sparkles size={13} className="text-white/40" />
+                  <span>Dịch Vụ Thiết Kế</span>
+                </NavLink>
+              </div>
+            </div>
+
+            <div className="mt-2 mb-1">
+              <div className="text-[10px] font-semibold text-white/40 uppercase tracking-wider px-3 mb-1">
+                Quản Lý
+              </div>
+              <div className="space-y-0.5 pl-2">
+                <NavLink
+                  to="/stats"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block px-3 py-1.5 rounded-lg text-xs text-white/70 hover:bg-white/5 hover:text-white transition"
+                >
+                  Trang Của Tôi
+                </NavLink>
+
+                <NavLink
+                  to="/upgrade"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block px-3 py-1.5 rounded-lg text-xs text-white/70 hover:bg-white/5 hover:text-white transition"
+                >
+                  Nâng Hạng
+                </NavLink>
+
+                <NavLink
+                  to="/support"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block px-3 py-1.5 rounded-lg text-xs text-white/70 hover:bg-white/5 hover:text-white transition"
+                >
+                  Hỗ Trợ
+                </NavLink>
+              </div>
+            </div>
+
+            {/* Tài khoản cá nhân Mobile */}
+            <div className="mt-auto pt-4 border-t border-white/10">
+              {!token ? (
+                <NavLink
+                  to="/login"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="w-full justify-center px-4 py-2 rounded-lg text-xs font-semibold text-white bg-white/10 hover:bg-white/15 flex items-center transition"
+                >
+                  Đăng nhập
+                </NavLink>
+              ) : (
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center gap-2 px-1 mb-1">
+                    <div className="w-7 h-7 rounded-full bg-white/10 border border-white/15 text-white font-medium text-xs flex items-center justify-center">
+                      {userInitial}
+                    </div>
+                    <div className="flex flex-col truncate">
+                      <span className="text-xs font-semibold text-white truncate">
+                        {user?.name || "Tài khoản"}
+                      </span>
+                      <span className="text-[10px] text-white/40 truncate">{user?.email}</span>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      setIsDepositOpen(true);
+                    }}
+                    className="w-full text-left px-3 py-2 rounded-lg border border-white/10 bg-white/5 text-xs font-medium text-white transition hover:bg-white/10 flex items-center justify-between"
+                  >
+                    <span>Nạp tiền</span>
+                    {user?.balance !== undefined && (
+                      <span className="font-semibold text-emerald-400 text-xs">
+                        {Number(user.balance).toLocaleString("vi-VN")} đ
+                      </span>
+                    )}
+                  </button>
+
+                  <NavLink
+                    to="/profile"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="px-3 py-1.5 rounded-lg text-xs text-white/70 hover:bg-white/5 hover:text-white flex items-center gap-2 transition"
+                  >
+                    <User size={13} />
+                    <span>Hồ sơ</span>
+                  </NavLink>
+
+                  {isAdmin && (
+                    <NavLink
+                      to="/admin"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="px-3 py-1.5 rounded-lg text-xs text-violet-300 bg-violet-500/10 border border-violet-500/20 flex items-center gap-2 transition"
+                    >
+                      <ShieldCheck size={13} />
+                      <span>Admin</span>
+                    </NavLink>
+                  )}
+
+                  <button
+                    onClick={() => {
+                      onLogout();
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className="w-full text-left px-3 py-1.5 rounded-lg text-xs text-white/60 hover:text-rose-400 flex items-center gap-2 transition"
+                  >
+                    <LogOut size={13} />
+                    <span>Đăng xuất</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

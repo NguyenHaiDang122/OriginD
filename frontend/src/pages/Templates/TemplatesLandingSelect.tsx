@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useAuthStore } from "../../store/authStore";
@@ -9,6 +9,7 @@ import { fetchTemplates, getCachedTemplates } from "../../services/templateApi";
 import { API_BASE_URL, PAGE_BASE_URL } from "../../config/api";
 
 import TemplateCreatePage from "./TemplateCreatePage";
+import { Image as ImageIcon } from "lucide-react";
 
 
 
@@ -25,8 +26,20 @@ export default function TemplatesLandingSelect() {
     )
   );
 
-  const [templates, setTemplates] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [templates, setTemplates] = useState<any[]>(() => {
+    const cached = getCachedTemplates();
+    const listCached = Array.isArray((cached as any)?.data)
+      ? (cached as any).data
+      : Array.isArray(cached)
+        ? (cached as any)
+        : [];
+    return Array.isArray(listCached) ? listCached : [];
+  });
+  const [loading, setLoading] = useState(() => {
+    const cached = getCachedTemplates();
+    const list = Array.isArray((cached as any)?.data) ? (cached as any).data : (Array.isArray(cached) ? (cached as any) : []);
+    return list.length === 0;
+  });
   const [error, setError] = useState<string | null>(null);
 
   const [activeTemplate, setActiveTemplate] = useState<any | null>(null);
@@ -64,11 +77,14 @@ export default function TemplatesLandingSelect() {
             : [];
         if (Array.isArray(listCached) && listCached.length > 0) {
           setTemplates(listCached);
+          setLoading(false);
         }
       }
     }
     
-    setLoading(true);
+    if (templates.length === 0) {
+      setLoading(true);
+    }
     setError(null);
     try {
       const data = await fetchTemplates(token);
@@ -224,8 +240,8 @@ export default function TemplatesLandingSelect() {
                         className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                       />
                     ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-violet-600/20 via-slate-900/80 to-indigo-600/20 p-4 text-center">
-                        <span className="text-3xl mb-1.5 transition-transform duration-300 group-hover:scale-110">🖼️</span>
+                      <div className="flex h-full w-full flex-col items-center justify-center bg-white/5 p-4 text-center">
+                        <ImageIcon size={26} className="text-white/30 mb-1.5 transition-transform duration-300 group-hover:scale-110" />
                         <span className="text-xs font-semibold text-white/70 truncate max-w-full px-2">{tpl.name}</span>
                         <span className="text-[10px] text-white/40 mt-0.5">Chưa có ảnh xem trước</span>
                       </div>

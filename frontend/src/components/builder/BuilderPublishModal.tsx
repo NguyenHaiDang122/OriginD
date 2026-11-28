@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import {
   Globe,
   Copy,
@@ -157,7 +157,7 @@ export default function BuilderPublishModal({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold backdrop-blur-xl transition disabled:opacity-50"
                 >
                   {loading ? 'Đang lưu...' : 'Lưu Slug'}
                 </button>
@@ -180,7 +180,7 @@ export default function BuilderPublishModal({
                 href={publicUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-indigo-500/20"
+                className="px-5 py-2.5 rounded-xl border border-white/25 bg-white/15 hover:bg-white/25 hover:border-white/40 text-white text-xs font-semibold backdrop-blur-xl transition flex items-center gap-1.5 shadow-md"
               >
                 <span>Xem Website</span>
                 <ExternalLink size={14} />
@@ -225,7 +225,7 @@ export default function BuilderPublishModal({
               <button
                 type="submit"
                 disabled={loading}
-                className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white text-xs font-bold transition flex items-center gap-2 shadow-lg shadow-indigo-500/20 disabled:opacity-50"
+                className="px-6 py-2.5 rounded-xl border border-white/25 bg-white/15 hover:bg-white/25 hover:border-white/40 text-white text-xs font-semibold backdrop-blur-xl transition flex items-center gap-2 shadow-lg disabled:opacity-50"
               >
                 <Rocket size={14} />
                 <span>{loading ? 'Đang xuất bản...' : 'Xuất Bản Ngay'}</span>

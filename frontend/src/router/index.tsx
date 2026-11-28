@@ -36,6 +36,24 @@ const Maintenance = React.lazy(() => import("../pages/Maintenance/Maintenance"))
 const BuilderSitesListPage = React.lazy(() => import("../pages/builder/BuilderSitesListPage"));
 const BuilderEditorPage = React.lazy(() => import("../pages/builder/BuilderEditorPage"));
 const PublicSiteViewPage = React.lazy(() => import("../pages/builder/PublicSiteViewPage"));
+const AiBuilderPage = React.lazy(() => import("../pages/ai-builder/AiBuilderPage"));
+
+// Prefetch frequently accessed navigation routes during browser idle time for instant 0ms switching
+if (typeof window !== "undefined") {
+  const prefetchPrimaryRoutes = () => {
+    import("../pages/dashboard/Dashboard");
+    import("../pages/Templates/Templates");
+    import("../pages/builder/BuilderSitesListPage");
+    import("../pages/Stats/Stats");
+    import("../pages/Support/Support");
+    import("../pages/Upgrade/Upgrade");
+  };
+  if ("requestIdleCallback" in window) {
+    (window as any).requestIdleCallback(prefetchPrimaryRoutes, { timeout: 2500 });
+  } else {
+    setTimeout(prefetchPrimaryRoutes, 1200);
+  }
+}
 
 export const router = createBrowserRouter([
   {
@@ -49,6 +67,10 @@ export const router = createBrowserRouter([
       {
         path: "templates",
         element: <Templates />,
+      },
+      {
+        path: "ai-builder",
+        element: <AiBuilderPage />,
       },
       {
         path: "builder",

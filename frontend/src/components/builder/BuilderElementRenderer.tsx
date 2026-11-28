@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+﻿import React, { useState, useRef, useEffect } from "react";
 import type {
   BuilderElement,
   DropPosition,
@@ -212,7 +212,7 @@ function LeadCaptureForm({ props, isEditor }: { props: any; isEditor: boolean })
           />
           <button
             type="submit"
-            className="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-xl shadow-indigo-600/30 transition transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer flex items-center justify-center gap-2"
+            className="w-full py-3.5 px-6 rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 hover:border-white/40 text-white font-semibold text-sm shadow-lg backdrop-blur-xl transition transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer flex items-center justify-center gap-2"
           >
             <Send size={16} />
             <span>{props.buttonText || 'Gửi Thông Tin Ngay'}</span>
@@ -785,7 +785,7 @@ export default function BuilderElementRenderer({
               <a
                 href={isEditor ? undefined : (props.ctaUrl || '#')}
                 onClick={(e) => isEditor && e.preventDefault()}
-                className="px-4 py-2 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition"
+                className="px-4 py-2 text-xs font-semibold rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 hover:border-white/35 text-white shadow-sm backdrop-blur-xl transition"
               >
                 {props.ctaText}
               </a>
@@ -853,7 +853,7 @@ export default function BuilderElementRenderer({
               <a
                 href={isEditor ? undefined : (props.buttonUrl || '#')}
                 onClick={(e) => isEditor && e.preventDefault()}
-                className="px-8 py-3.5 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-500 shadow-xl shadow-indigo-600/30 transition transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+                className="px-8 py-3.5 rounded-xl font-semibold text-white border border-white/25 bg-white/10 hover:bg-white/20 hover:border-white/40 shadow-lg backdrop-blur-xl transition transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
               >
                 {props.buttonText}
               </a>
@@ -961,8 +961,8 @@ export default function BuilderElementRenderer({
                         onClick={(e) => isEditor && e.preventDefault()}
                         className={`w-full py-3 rounded-xl font-bold text-xs sm:text-sm text-center transition cursor-pointer ${
                           isPop
-                            ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/30'
-                            : 'bg-white/10 hover:bg-white/20 text-white'
+                            ? 'border border-indigo-400/40 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 backdrop-blur-xl shadow-md'
+                            : 'border border-white/15 bg-white/5 hover:bg-white/15 text-white backdrop-blur-xl'
                         }`}
                       >
                         {t.buttonText || 'Chọn Gói Này'}
@@ -1091,7 +1091,7 @@ export default function BuilderElementRenderer({
                 <a
                   href={isEditor ? undefined : (props.ctaUrl || '#')}
                   onClick={(e) => isEditor && e.preventDefault()}
-                  className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl font-bold text-slate-950 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 shadow-xl shadow-amber-500/25 transition transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer text-sm"
+                  className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl font-semibold text-white border border-white/25 bg-white/15 hover:bg-white/25 hover:border-white/40 shadow-xl backdrop-blur-xl transition transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer text-sm"
                 >
                   <Zap size={16} className="fill-slate-950" />
                   <span>{props.ctaText}</span>

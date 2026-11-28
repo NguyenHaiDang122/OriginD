@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { MessageCircle, Mail, HelpCircle, Video, ArrowRight } from "lucide-react";
 import GlassCard from "../../components/common/GlassCard";
 import PageSection from "../../components/common/PageSection";
-import { getSupportSettings } from "../../services/settingApi";
+import { getSupportSettings, getCachedSupportSettings } from "../../services/settingApi";
 import type { SupportSettings } from "../../services/settingApi";
 
 function ContactLink({
@@ -44,8 +44,8 @@ function ContactLink({
 }
 
 export default function Support() {
-  const [settings, setSettings] = useState<SupportSettings | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [settings, setSettings] = useState<SupportSettings | null>(() => getCachedSupportSettings());
+  const [loading, setLoading] = useState(() => !getCachedSupportSettings());
 
   useEffect(() => {
     fetchSettings();

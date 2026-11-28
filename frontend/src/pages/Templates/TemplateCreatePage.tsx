@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { Monitor, Smartphone } from "lucide-react";
 
 import { createLandingPage } from "../../services/landingPageApi";
 import { previewTemplate, renderLandingPage } from "../../services/landingPageRenderApi";
@@ -260,28 +261,30 @@ export default function TemplateCreatePage({
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center rounded-xl border border-white/15 bg-black/40 p-1">
+              <div className="flex items-center rounded-xl border border-white/10 bg-white/5 p-1 gap-1">
                 <button
                   type="button"
                   onClick={() => setViewMode("desktop")}
-                  className={`px-3 py-1.5 text-xs rounded-lg font-medium transition-all ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg font-medium transition ${
                     viewMode === "desktop"
-                      ? "bg-violet-600 text-white shadow-md"
-                      : "text-white/60 hover:text-white"
+                      ? "bg-white/15 text-white border border-white/20 shadow-sm"
+                      : "text-white/60 hover:text-white hover:bg-white/5"
                   }`}
                 >
-                  💻 Desktop
+                  <Monitor size={14} />
+                  <span>Desktop</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode("mobile")}
-                  className={`px-3 py-1.5 text-xs rounded-lg font-medium transition-all ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg font-medium transition ${
                     viewMode === "mobile"
-                      ? "bg-violet-600 text-white shadow-md"
-                      : "text-white/60 hover:text-white"
+                      ? "bg-white/15 text-white border border-white/20 shadow-sm"
+                      : "text-white/60 hover:text-white hover:bg-white/5"
                   }`}
                 >
-                  📱 Mobile
+                  <Smartphone size={14} />
+                  <span>Mobile</span>
                 </button>
               </div>
 
@@ -577,28 +580,30 @@ export default function TemplateCreatePage({
                 </div>
               )}
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center rounded-xl border border-white/10 bg-white/5 p-1 gap-1">
                 <button
                   type="button"
                   onClick={() => setViewMode("desktop")}
-                  className={`px-3 py-1.5 text-xs rounded-xl font-medium transition-all ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg font-medium transition ${
                     viewMode === "desktop"
-                      ? "bg-white/20 text-white shadow-lg border border-white/30"
-                      : "bg-white/5 text-white/60 hover:text-white border border-white/10"
+                      ? "bg-white/15 text-white border border-white/20 shadow-sm"
+                      : "text-white/60 hover:text-white hover:bg-white/5"
                   }`}
                 >
-                  💻 Desktop
+                  <Monitor size={14} />
+                  <span>Desktop</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode("mobile")}
-                  className={`px-3 py-1.5 text-xs rounded-xl font-medium transition-all ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg font-medium transition ${
                     viewMode === "mobile"
-                      ? "bg-white/20 text-white shadow-lg border border-white/30"
-                      : "bg-white/5 text-white/60 hover:text-white border border-white/10"
+                      ? "bg-white/15 text-white border border-white/20 shadow-sm"
+                      : "text-white/60 hover:text-white hover:bg-white/5"
                   }`}
                 >
-                  📱 Mobile
+                  <Smartphone size={14} />
+                  <span>Mobile</span>
                 </button>
               </div>
             </div>
