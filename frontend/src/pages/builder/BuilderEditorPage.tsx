@@ -4,7 +4,6 @@ import type {
   BuilderElement,
   BuilderSite,
   BuilderSiteSettings,
-  DeviceMode,
   DragItem,
   DropPosition,
   ElementType,
@@ -54,7 +53,6 @@ export default function BuilderEditorPage() {
   });
 
   // UI state
-  const [deviceMode, setDeviceMode] = useState<DeviceMode>("desktop");
   const [isPreview, setIsPreview] = useState(false);
   const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
   const [isAutoOptimizeOpen, setIsAutoOptimizeOpen] = useState(false);
@@ -65,6 +63,10 @@ export default function BuilderEditorPage() {
   // History for Undo / Redo
   const [history, setHistory] = useState<BuilderElement[][]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
+  const elementsRef = useRef<BuilderElement[]>(elements);
+  elementsRef.current = elements;
+  const historyIndexRef = useRef<number>(historyIndex);
+  historyIndexRef.current = historyIndex;
 
   // Auto-save debounce timer
   const autoSaveTimerRef = useRef<any>(null);
@@ -111,18 +113,18 @@ export default function BuilderEditorPage() {
   }, [id, token]);
 
   // Push new state to history
-  const pushHistory = useCallback(
-    (newElements: BuilderElement[]) => {
-      setHistory((prev) => {
-        const next = prev.slice(0, historyIndex + 1);
-        next.push(newElements);
-        return next;
-      });
-      setHistoryIndex((prev) => prev + 1);
-      setSaveStatus('unsaved');
-    },
-    [historyIndex]
-  );
+  const pushHistory = useCallback((newElements: BuilderElement[]) => {
+    const baseIndex = historyIndexRef.current;
+    setHistory((prev) => {
+      const next = prev.slice(0, baseIndex + 1);
+      next.push(newElements);
+      return next;
+    });
+    const nextIndex = baseIndex + 1;
+    historyIndexRef.current = nextIndex;
+    setHistoryIndex(nextIndex);
+    setSaveStatus('unsaved');
+  }, []);
 
   // Undo
   const handleUndo = useCallback(() => {
@@ -197,7 +199,7 @@ export default function BuilderEditorPage() {
     };
   }, [elements, siteSettings, saveStatus, handleSave]);
 
-  // Keyboard shortcuts (Ctrl+Z, Ctrl+Y, Ctrl+S, Del, Esc)
+  // Keyboard shortcuts (Ctrl+Z, Ctrl+Y, Ctrl+S, Ctrl+D, Arrows, Del, Esc)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
@@ -221,11 +223,60 @@ export default function BuilderEditorPage() {
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
         handleSave(true);
-      } else if (e.key === 'Escape') {
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && selectedId && !isInput) {
+        e.preventDefault();
+        handleDuplicateElement(selectedId);
+      } else if (e.key === 'Escape' && !isInput) {
         setSelectedId(null);
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId && !isInput) {
         e.preventDefault();
         handleDeleteElement(selectedId);
+      } else if (
+        selectedId &&
+        !isInput &&
+        (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight')
+      ) {
+        e.preventDefault();
+        const step = e.shiftKey ? 10 : 1;
+        const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+        const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+
+        const domEl = document.querySelector(`[data-builder-elem-id="${selectedId}"]`) as HTMLElement | null;
+        const parentEl = (domEl?.offsetParent as HTMLElement) || domEl?.parentElement;
+        const elemRect = domEl?.getBoundingClientRect();
+        const parentRect = parentEl?.getBoundingClientRect();
+
+        handleUpdateElement(
+          selectedId,
+          (el) => {
+            const isAbs = el.styles.position === 'absolute';
+            const curLeft = isAbs
+              ? parseFloat(el.styles.left || '0') || 0
+              : elemRect && parentRect
+              ? Math.round(elemRect.left - parentRect.left)
+              : 0;
+            const curTop = isAbs
+              ? parseFloat(el.styles.top || '0') || 0
+              : elemRect && parentRect
+              ? Math.round(elemRect.top - parentRect.top)
+              : 0;
+
+            return {
+              ...el,
+              styles: {
+                ...el.styles,
+                position: 'absolute',
+                left: `${Math.max(0, Math.round(curLeft + dx))}px`,
+                top: `${Math.max(0, Math.round(curTop + dy))}px`,
+                zIndex: el.styles.zIndex ?? 10,
+                ...(el.type !== 'button' && el.type !== 'icon' && !el.styles.width && elemRect
+                  ? { width: `${Math.round(elemRect.width)}px` }
+                  : {}),
+              },
+            };
+          },
+          true
+        );
       }
     };
 
@@ -351,14 +402,23 @@ export default function BuilderEditorPage() {
   };
 
   // Update element props or styles
-  const handleUpdateElement = (
-    elemId: string,
-    updater: (el: BuilderElement) => BuilderElement
-  ) => {
-    const next = updateElementById(elements, elemId, updater);
-    setElements(next);
-    setSaveStatus('unsaved');
-  };
+  const handleUpdateElement = useCallback(
+    (
+      elemId: string,
+      updater: (el: BuilderElement) => BuilderElement,
+      recordHistory = false
+    ) => {
+      const next = updateElementById(elementsRef.current, elemId, updater);
+      elementsRef.current = next;
+      setElements(next);
+      if (recordHistory) {
+        pushHistory(next);
+      } else {
+        setSaveStatus('unsaved');
+      }
+    },
+    [pushHistory]
+  );
 
   // Publish site
   const handlePublish = async (customSlug?: string) => {
@@ -468,8 +528,6 @@ export default function BuilderEditorPage() {
           isPreview={isPreview}
           onOpenPublishModal={() => setIsPublishModalOpen(true)}
           onOpenAutoOptimize={() => setIsAutoOptimizeOpen(true)}
-          deviceMode={deviceMode}
-          onChangeDeviceMode={setDeviceMode}
           onBack={() => navigate("/builder")}
         />
       )}
@@ -516,7 +574,6 @@ export default function BuilderEditorPage() {
           onMoveDownElement={handleMoveDownElement}
           onUpdateElement={handleUpdateElement}
           onDropItem={handleDropItem}
-          deviceMode={deviceMode}
           siteSettings={siteSettings}
           isPreview={isPreview}
           onExitPreview={() => setIsPreview(false)}

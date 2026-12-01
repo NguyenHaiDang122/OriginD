@@ -31,6 +31,7 @@ export default function BuilderPublishModal({
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmUnpublish, setConfirmUnpublish] = useState(false);
 
   if (!isOpen) return null;
 
@@ -56,13 +57,11 @@ export default function BuilderPublishModal({
   };
 
   const handleUnpublishSubmit = async () => {
-    if (!confirm("Bạn có chắc chắn muốn chuyển website về trạng thái Bản nháp? Người khác sẽ không thể truy cập qua đường dẫn công khai nữa.")) {
-      return;
-    }
     setLoading(true);
     setError(null);
     try {
       await onUnpublish();
+      setConfirmUnpublish(false);
     } catch (err: any) {
       setError(err?.response?.data?.message || err.message || "Hủy xuất bản thất bại");
     } finally {
@@ -165,27 +164,53 @@ export default function BuilderPublishModal({
             </form>
 
             {/* Bottom Actions */}
-            <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={handleUnpublishSubmit}
-                disabled={loading}
-                className="text-xs text-amber-400/90 hover:text-amber-300 flex items-center gap-1.5 transition"
-              >
-                <EyeOff size={14} />
-                <span>Chuyển về Bản nháp</span>
-              </button>
+            {confirmUnpublish ? (
+              <div className="pt-4 border-t border-white/10 space-y-3">
+                <p className="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 leading-relaxed">
+                  Chuyển website về trạng thái <b>Bản nháp</b>? Người khác sẽ không thể truy cập qua đường dẫn công khai nữa.
+                </p>
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => setConfirmUnpublish(false)}
+                    className="px-3 py-1.5 rounded-xl text-xs font-semibold text-white/70 hover:text-white hover:bg-white/10 transition"
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={handleUnpublishSubmit}
+                    className="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition disabled:opacity-50"
+                  >
+                    {loading ? 'Đang xử lý...' : 'Xác nhận chuyển Bản nháp'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => setConfirmUnpublish(true)}
+                  disabled={loading}
+                  className="text-xs text-amber-400/90 hover:text-amber-300 flex items-center gap-1.5 transition"
+                >
+                  <EyeOff size={14} />
+                  <span>Chuyển về Bản nháp</span>
+                </button>
 
-              <a
-                href={publicUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="px-5 py-2.5 rounded-xl border border-white/25 bg-white/15 hover:bg-white/25 hover:border-white/40 text-white text-xs font-semibold backdrop-blur-xl transition flex items-center gap-1.5 shadow-md"
-              >
-                <span>Xem Website</span>
-                <ExternalLink size={14} />
-              </a>
-            </div>
+                <a
+                  href={publicUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-5 py-2.5 rounded-xl border border-white/25 bg-white/15 hover:bg-white/25 hover:border-white/40 text-white text-xs font-semibold backdrop-blur-xl transition flex items-center gap-1.5 shadow-md"
+                >
+                  <span>Xem Website</span>
+                  <ExternalLink size={14} />
+                </a>
+              </div>
+            )}
           </div>
         ) : (
           <form onSubmit={handlePublishSubmit} className="space-y-4">

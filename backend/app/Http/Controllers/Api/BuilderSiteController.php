@@ -271,7 +271,7 @@ class BuilderSiteController extends Controller
         }
 
         $elements = $request->input('data');
-        if (empty($elements) || !is_array($elements)) {
+        if (!$request->has('data') || !is_array($elements)) {
             $elements = $this->getDefaultStarterData();
         }
 
@@ -357,7 +357,7 @@ class BuilderSiteController extends Controller
         }
 
         if ($request->has('data')) {
-            $site->data = $request->data;
+            $site->data = $request->input('data') ?? [];
         }
 
         if ($request->has('settings')) {
@@ -434,7 +434,7 @@ class BuilderSiteController extends Controller
         }
 
         if ($request->has('data')) {
-            $site->data = $request->data;
+            $site->data = $request->input('data') ?? [];
         }
 
         $site->status = 'published';

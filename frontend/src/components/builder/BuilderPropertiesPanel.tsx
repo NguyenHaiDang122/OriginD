@@ -1383,7 +1383,7 @@ export default function BuilderPropertiesPanel({
               {styles.position === 'absolute' && (
                 <div className="pt-2 border-t border-white/10 space-y-3">
                   <p className="text-[11px] text-indigo-300 leading-relaxed bg-indigo-500/10 p-2.5 rounded-lg border border-indigo-500/20">
-                    💡 <b>Mẹo đỉnh cao:</b> Bạn có thể <b>nhấn chuột phải vào phần tử</b> trên Canvas để rê tự do đến bất kỳ vị trí nào, rồi bấm <b>"Ghim tại đây"</b> (hoặc nhấn phím Enter / Click chuột). Ngoài ra có thể nhập trực tiếp tọa độ X, Y bên dưới:
+                    💡 <b>Mẹo như Figma:</b> Nhấn giữ và kéo trực tiếp phần tử để di chuyển mượt với đường căn gióng (giữ <b>Alt</b> để tắt bắt dính), dùng phím <b>Mũi tên</b> để nhích từng 1px (<b>Shift + Mũi tên</b> = 10px), và <b>nhấp đúp vào chữ</b> để sửa trực tiếp.
                   </p>
 
                   <div className="grid grid-cols-2 gap-2">

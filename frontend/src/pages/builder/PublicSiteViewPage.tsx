@@ -1,21 +1,49 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import type { BuilderSite } from "../../types/builder";
 import { fetchPublicSite } from "../../services/builderApi";
 import { useAuthStore } from "../../store/authStore";
 import BuilderElementRenderer from "../../components/builder/BuilderElementRenderer";
+import { BuilderCanvasProvider } from "../../components/builder/BuilderCanvasContext";
+import { getDeviceModeForWidth, getResponsiveAbsoluteBox } from "../../utils/builderResponsive";
 import PageLoader from "../../components/common/PageLoader";
 import SEO from "../../components/common/SEO";
 import { AlertCircle, Lock, ArrowLeft, Sparkles } from "lucide-react";
 
+const NOOP = () => {};
+
 export default function PublicSiteViewPage() {
   const { slug } = useParams<{ slug: string }>();
   const token = useAuthStore((s) => s.token);
+  const mainRef = useRef<HTMLDivElement | null>(null);
 
   const [site, setSite] = useState<BuilderSite | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isDraft, setIsDraft] = useState(false);
+  const [viewportWidth, setViewportWidth] = useState<number>(() =>
+    typeof window !== "undefined" ? window.innerWidth : 1280
+  );
+
+  useEffect(() => {
+    const handleResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const deviceMode = getDeviceModeForWidth(viewportWidth);
+  const canvasContextValue = useMemo(
+    () => ({
+      canvasRootRef: mainRef,
+      setSnapGuides: NOOP,
+      setActiveHud: NOOP,
+      deviceMode,
+      viewportWidth,
+      desktopReferenceWidth: 960,
+      fitScale: 1,
+    }),
+    [deviceMode, viewportWidth]
+  );
 
   useEffect(() => {
     if (!slug) return;
@@ -111,6 +139,13 @@ export default function PublicSiteViewPage() {
 
   const elements = Array.isArray(site.data) ? site.data : [];
   const settings = site.settings || {};
+  const minMainHeight = elements.reduce((max, el) => {
+    if (el.styles?.position === 'absolute') {
+      const box = getResponsiveAbsoluteBox(el.styles, el.type, deviceMode, viewportWidth, 960);
+      return Math.max(max, box.numericTop + box.numericHeight + 120);
+    }
+    return max;
+  }, 0);
 
   return (
     <div
@@ -118,7 +153,7 @@ export default function PublicSiteViewPage() {
         fontFamily: settings.fontFamily || 'Inter, sans-serif',
         backgroundColor: settings.backgroundColor || '#090d16',
       }}
-      className="min-h-screen w-full flex flex-col text-white relative selection:bg-indigo-500 selection:text-white"
+      className="min-h-screen w-full flex flex-col text-white relative overflow-x-hidden selection:bg-indigo-500 selection:text-white"
     >
       <SEO
         title={settings.metaTitle || site.title}
@@ -126,15 +161,21 @@ export default function PublicSiteViewPage() {
       />
 
       {/* Render Website Elements */}
-      <main className="flex-1 w-full flex flex-col">
-        {elements.map((elem) => (
-          <BuilderElementRenderer
-            key={elem.id}
-            element={elem}
-            isEditor={false}
-          />
-        ))}
-      </main>
+      <BuilderCanvasProvider value={canvasContextValue}>
+        <main
+          ref={mainRef}
+          style={{ minHeight: minMainHeight > 0 ? `${minMainHeight}px` : undefined }}
+          className="flex-1 w-full flex flex-col relative"
+        >
+          {elements.map((elem) => (
+            <BuilderElementRenderer
+              key={elem.id}
+              element={elem}
+              isEditor={false}
+            />
+          ))}
+        </main>
+      </BuilderCanvasProvider>
 
       {/* OriginD Badge watermark */}
       <aside aria-label="OriginD Badge" className="fixed bottom-4 right-4 z-40">

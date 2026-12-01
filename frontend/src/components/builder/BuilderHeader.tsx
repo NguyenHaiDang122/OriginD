@@ -1,7 +1,4 @@
 ﻿import { useState } from "react";
-import type {
-  DeviceMode,
-} from "../../types/builder";
 import {
   ArrowLeft,
   Undo2,
@@ -9,9 +6,6 @@ import {
   Save,
   Eye,
   Rocket,
-  Monitor,
-  Tablet,
-  Smartphone,
   Check,
   Loader2,
   Sparkles,
@@ -32,8 +26,6 @@ interface BuilderHeaderProps {
   isPreview: boolean;
   onOpenPublishModal: () => void;
   onOpenAutoOptimize?: () => void;
-  deviceMode: DeviceMode;
-  onChangeDeviceMode: (mode: DeviceMode) => void;
   onBack: () => void;
 }
 
@@ -52,8 +44,6 @@ export default function BuilderHeader({
   isPreview,
   onOpenPublishModal,
   onOpenAutoOptimize,
-  deviceMode,
-  onChangeDeviceMode,
   onBack,
 }: BuilderHeaderProps) {
   const [isEditingTitle, setIsEditingTitle] = useState(false);
@@ -122,48 +112,6 @@ export default function BuilderHeader({
             /{slug}
           </span>
         </div>
-      </div>
-
-      {/* Center: Device Switcher */}
-      <div className="hidden md:flex items-center bg-white/5 border border-white/10 rounded-xl p-1 gap-1">
-        <button
-          type="button"
-          onClick={() => onChangeDeviceMode('desktop')}
-          className={`p-1.5 rounded-lg transition ${
-            deviceMode === 'desktop'
-              ? 'bg-white/20 text-white border border-white/25 shadow-sm'
-              : 'text-white/50 hover:text-white hover:bg-white/5'
-          }`}
-          title="Xem chế độ Máy tính (Desktop)"
-        >
-          <Monitor size={16} />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onChangeDeviceMode('tablet')}
-          className={`p-1.5 rounded-lg transition ${
-            deviceMode === 'tablet'
-              ? 'bg-white/20 text-white border border-white/25 shadow-sm'
-              : 'text-white/50 hover:text-white hover:bg-white/5'
-          }`}
-          title="Xem chế độ Máy tính bảng (Tablet - 768px)"
-        >
-          <Tablet size={16} />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onChangeDeviceMode('mobile')}
-          className={`p-1.5 rounded-lg transition ${
-            deviceMode === 'mobile'
-              ? 'bg-white/20 text-white border border-white/25 shadow-sm'
-              : 'text-white/50 hover:text-white hover:bg-white/5'
-          }`}
-          title="Xem chế độ Điện thoại (Mobile - 375px)"
-        >
-          <Smartphone size={16} />
-        </button>
       </div>
 
       {/* Right: Actions */}

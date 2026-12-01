@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from "react";
+﻿import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import type {
   BuilderSite,
@@ -26,6 +26,9 @@ import {
   Calendar,
   X,
   FileCode2,
+  AlertTriangle,
+  CheckCircle2,
+  AlertCircle,
 } from "lucide-react";
 
 export default function BuilderSitesListPage() {
@@ -43,6 +46,26 @@ export default function BuilderSitesListPage() {
   const [starterMode, setStarterMode] = useState<'blank' | 'skeleton'>('blank');
   const [creating, setCreating] = useState(false);
   const [copiedId, setCopiedId] = useState<number | null>(null);
+
+  // Delete confirmation modal & website toast notification
+  const [siteToDelete, setSiteToDelete] = useState<BuilderSite | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showToast = (type: 'success' | 'error', message: string) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ type, message });
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+    }, 3500);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const loadSites = async (showLoading = false) => {
     if (!token) {
@@ -67,6 +90,16 @@ export default function BuilderSitesListPage() {
     loadSites(sites.length === 0);
   }, [token]);
 
+  const openCreateModal = () => {
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+    setNewTitle("");
+    setStarterMode("blank");
+    setIsCreateOpen(true);
+  };
+
   const handleCreateSite = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
@@ -90,20 +123,30 @@ export default function BuilderSitesListPage() {
       setNewTitle("");
       navigate(`/builder/${newSite.id}`);
     } catch (err: any) {
-      alert("Tạo website thất bại: " + (err?.response?.data?.message || err.message));
+      showToast('error', "Tạo website thất bại: " + (err?.response?.data?.message || err.message));
     } finally {
       setCreating(false);
     }
   };
 
-  const handleDelete = async (site: BuilderSite) => {
-    if (!confirm(`Bạn có chắc chắn muốn xóa website "${site.title}"?`)) return;
+  const handleDelete = (site: BuilderSite) => {
+    setSiteToDelete(site);
+  };
+
+  const confirmDelete = async () => {
+    if (!siteToDelete) return;
+    setDeleting(true);
+    const target = siteToDelete;
 
     try {
-      await deleteBuilderSite(site.id, token);
-      setSites((prev) => prev.filter((s) => s.id !== site.id));
+      await deleteBuilderSite(target.id, token);
+      setSites((prev) => prev.filter((s) => s.id !== target.id));
+      setSiteToDelete(null);
+      showToast('success', `Đã xóa website "${target.title}" thành công`);
     } catch (err: any) {
-      alert("Xóa website thất bại: " + (err?.response?.data?.message || err.message));
+      showToast('error', "Xóa website thất bại: " + (err?.response?.data?.message || err.message));
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -111,8 +154,9 @@ export default function BuilderSitesListPage() {
     try {
       const copy = await duplicateBuilderSite(site.id, token);
       setSites((prev) => [copy, ...prev]);
+      showToast('success', `Đã nhân bản website "${site.title}"`);
     } catch (err: any) {
-      alert("Nhân bản website thất bại: " + (err?.response?.data?.message || err.message));
+      showToast('error', "Nhân bản website thất bại: " + (err?.response?.data?.message || err.message));
     }
   };
 
@@ -152,13 +196,7 @@ export default function BuilderSitesListPage() {
 
           <button
             type="button"
-            onClick={() => {
-              if (!token) {
-                navigate("/login");
-                return;
-              }
-              setIsCreateOpen(true);
-            }}
+            onClick={openCreateModal}
             className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-white/20 bg-white/10 hover:bg-white/20 hover:border-white/35 text-white font-semibold text-sm backdrop-blur-xl shadow-lg shadow-white/5 transition transform hover:-translate-y-0.5 active:translate-y-0 shrink-0"
           >
             <Plus size={18} />
@@ -220,13 +258,7 @@ export default function BuilderSitesListPage() {
             </p>
             <button
               type="button"
-              onClick={() => {
-                if (!token) {
-                  navigate("/login");
-                  return;
-                }
-                setIsCreateOpen(true);
-              }}
+              onClick={openCreateModal}
               className="px-6 py-2.5 rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 hover:border-white/35 text-white text-sm font-semibold backdrop-blur-xl shadow-lg transition"
             >
               Tạo website ngay
@@ -414,7 +446,7 @@ export default function BuilderSitesListPage() {
                         Trang Trắng Tinh
                       </div>
                       <p className="text-[11px] text-white/60 leading-relaxed">
-                        Bắt đầu từ con số 0. Tự do kéo thả, rê & ghim vị trí và thỏa sức sáng tạo bố cục.
+                        Bắt đầu từ con số 0. Tự do kéo thả, sắp xếp vị trí và thỏa sức sáng tạo bố cục.
                       </p>
                     </div>
 
@@ -479,6 +511,90 @@ export default function BuilderSitesListPage() {
               </div>
             </form>
           </div>
+        </div>
+      )}
+
+      {/* Delete Website Confirmation Modal */}
+      {siteToDelete && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in"
+          onClick={() => !deleting && setSiteToDelete(null)}
+        >
+          <div
+            className="w-full max-w-md bg-slate-900 border border-rose-500/30 rounded-3xl p-6 sm:p-7 shadow-[0_25px_60px_-15px_rgba(244,63,94,0.3)] relative text-white"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              disabled={deleting}
+              onClick={() => setSiteToDelete(null)}
+              className="absolute right-5 top-5 p-1.5 rounded-xl text-white/50 hover:text-white hover:bg-white/10 transition disabled:opacity-50"
+            >
+              <X size={18} />
+            </button>
+
+            <div className="flex items-start gap-4 mb-5">
+              <div className="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0">
+                <AlertTriangle size={24} />
+              </div>
+              <div className="pr-6">
+                <h3 className="text-lg font-black text-white tracking-tight">
+                  Xác Nhận Xóa Website
+                </h3>
+                <p className="text-xs text-white/60 mt-1 leading-relaxed">
+                  Bạn có chắc chắn muốn xóa website{" "}
+                  <span className="font-bold text-white">"{siteToDelete.title}"</span>?
+                  Mọi dữ liệu thiết kế và đường dẫn công khai của website này sẽ bị xóa vĩnh viễn.
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-white/10 flex items-center justify-end gap-3">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setSiteToDelete(null)}
+                className="px-4 py-2.5 rounded-xl text-xs font-semibold text-white/70 hover:text-white hover:bg-white/10 transition disabled:opacity-50"
+              >
+                Hủy bỏ
+              </button>
+
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={confirmDelete}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg shadow-rose-600/25 transition disabled:opacity-50"
+              >
+                <Trash2 size={14} />
+                <span>{deleting ? "Đang xóa..." : "Xóa Website"}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Website Toast Notification */}
+      {toast && (
+        <div
+          className={`fixed bottom-6 right-6 z-[60] flex items-center gap-3 px-4 py-3 rounded-2xl border backdrop-blur-xl shadow-2xl text-xs font-semibold animate-fade-in max-w-sm ${
+            toast.type === 'success'
+              ? 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200'
+              : 'bg-rose-950/90 border-rose-500/40 text-rose-200'
+          }`}
+        >
+          {toast.type === 'success' ? (
+            <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />
+          ) : (
+            <AlertCircle size={18} className="text-rose-400 shrink-0" />
+          )}
+          <span className="flex-1 leading-relaxed">{toast.message}</span>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            className="p-1 rounded-lg text-white/50 hover:text-white hover:bg-white/10 transition"
+          >
+            <X size={14} />
+          </button>
         </div>
       )}
     </div>
