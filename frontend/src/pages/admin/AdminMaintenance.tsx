@@ -3,11 +3,13 @@ import { getMaintenanceSettings, updateMaintenanceSettings } from "../../service
 import type { MaintenanceSettings } from "../../services/settingApi";
 import GlassCard from "../../components/common/GlassCard";
 
+const DEFAULT_MAINTENANCE_SETTINGS: MaintenanceSettings = {
+  maintenance_mode: false,
+  maintenance_message: "Hệ thống đang được bảo trì. Vui lòng quay lại sau.",
+};
+
 export default function AdminMaintenance() {
-  const [settings, setSettings] = useState<MaintenanceSettings>({
-    maintenance_mode: false,
-    maintenance_message: "Hệ thống đang được bảo trì. Vui lòng quay lại sau."
-  });
+  const [settings, setSettings] = useState<MaintenanceSettings>(DEFAULT_MAINTENANCE_SETTINGS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -15,6 +17,8 @@ export default function AdminMaintenance() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [confirmText, setConfirmText] = useState("");
   const [pendingMode, setPendingMode] = useState(false);
+
+  const isConfirmed = confirmText.normalize("NFC").trim().toUpperCase() === "XÁC NHẬN";
 
   useEffect(() => {
     fetchMaintenanceSettings();
@@ -24,7 +28,9 @@ export default function AdminMaintenance() {
     try {
       setLoading(true);
       const data = await getMaintenanceSettings();
-      setSettings(data);
+      if (data && typeof data === "object") {
+        setSettings({ ...DEFAULT_MAINTENANCE_SETTINGS, ...data });
+      }
     } catch (err) {
       // ignore init error
     } finally {
@@ -39,7 +45,7 @@ export default function AdminMaintenance() {
   };
 
   const handleConfirmToggle = async () => {
-    if (confirmText !== "XÁC NHẬN") return;
+    if (!isConfirmed) return;
     
     try {
       setSaving(true);
@@ -167,7 +173,12 @@ export default function AdminMaintenance() {
               type="text"
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}
-              placeholder="XÁC NHẬN"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && isConfirmed && !saving) {
+                  handleConfirmToggle();
+                }
+              }}
+              placeholder="Gõ XÁC NHẬN..."
               className="w-full rounded-xl border border-rose-500/50 bg-black/30 px-4 py-3 text-white placeholder-white/30 outline-none mb-6 text-center tracking-widest font-bold"
             />
             <div className="flex justify-end gap-3">
@@ -179,9 +190,9 @@ export default function AdminMaintenance() {
               </button>
               <button 
                 onClick={handleConfirmToggle}
-                disabled={confirmText !== "XÁC NHẬN" || saving}
+                disabled={!isConfirmed || saving}
                 className={`px-4 py-2 rounded-lg border font-bold transition ${
-                  confirmText === "XÁC NHẬN" && !saving
+                  isConfirmed && !saving
                     ? "border-rose-500 text-rose-400 bg-rose-500/10 hover:bg-rose-500/20" 
                     : "border-white/10 text-white/30 cursor-not-allowed"
                 }`}

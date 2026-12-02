@@ -9,33 +9,48 @@ use Illuminate\Support\Facades\Auth;
 
 class SettingController extends Controller
 {
-    public function getSupportSettings()
+    private function getSettingOrDefault(string $key, array $defaults): array
     {
         $setting = Setting::firstOrCreate(
-            ['key' => 'support_settings'],
-            ['value' => [
-                'zalo' => 'https://zalo.me/0866984097',
-                'facebook' => '#',
-                'email' => 'support@origind.id.vn',
-                'videos' => [
-                    [
-                        'id' => 1,
-                        'title' => 'Cách tạo Landing Page đầu tiên',
-                        'description' => 'Video cơ bản cho người mới bắt đầu sử dụng hệ thống.',
-                        'link' => '#'
-                    ],
-                    [
-                        'id' => 2,
-                        'title' => 'Trỏ tên miền riêng chi tiết',
-                        'description' => 'Hướng dẫn cấu hình DNS, kết nối domain siêu tốc.',
-                        'link' => '#'
-                    ]
-                ]
-            ]]
+            ['key' => $key],
+            ['value' => $defaults]
         );
 
+        $value = is_array($setting->value) ? $setting->value : [];
+
+        if (empty($value)) {
+            $setting->value = $defaults;
+            $setting->save();
+            return $defaults;
+        }
+
+        return array_merge($defaults, $value);
+    }
+
+    public function getSupportSettings()
+    {
+        $data = $this->getSettingOrDefault('support_settings', [
+            'zalo' => 'https://zalo.me/0866984097',
+            'facebook' => '#',
+            'email' => 'support@origind.id.vn',
+            'videos' => [
+                [
+                    'id' => 1,
+                    'title' => 'Cách tạo Landing Page đầu tiên',
+                    'description' => 'Video cơ bản cho người mới bắt đầu sử dụng hệ thống.',
+                    'link' => '#'
+                ],
+                [
+                    'id' => 2,
+                    'title' => 'Trỏ tên miền riêng chi tiết',
+                    'description' => 'Hướng dẫn cấu hình DNS, kết nối domain siêu tốc.',
+                    'link' => '#'
+                ]
+            ]
+        ]);
+
         return response()->json([
-            'data' => $setting->value
+            'data' => $data
         ]);
     }
 
@@ -68,18 +83,15 @@ class SettingController extends Controller
     }
     public function getPopupSettings()
     {
-        $setting = Setting::firstOrCreate(
-            ['key' => 'popup_settings'],
-            ['value' => [
-                'isActive' => false,
-                'title' => 'Thông báo',
-                'content' => 'Nội dung thông báo mới nhất từ hệ thống.',
-                'hideDurationHours' => 1
-            ]]
-        );
+        $data = $this->getSettingOrDefault('popup_settings', [
+            'isActive' => false,
+            'title' => 'Thông báo',
+            'content' => 'Nội dung thông báo mới nhất từ hệ thống.',
+            'hideDurationHours' => 1
+        ]);
 
         return response()->json([
-            'data' => $setting->value
+            'data' => $data
         ]);
     }
 
@@ -115,16 +127,13 @@ class SettingController extends Controller
     }
     public function getMaintenanceSettings()
     {
-        $setting = Setting::firstOrCreate(
-            ['key' => 'maintenance_settings'],
-            ['value' => [
-                'maintenance_mode' => false,
-                'maintenance_message' => 'Hệ thống đang được bảo trì. Vui lòng quay lại sau.',
-            ]]
-        );
+        $data = $this->getSettingOrDefault('maintenance_settings', [
+            'maintenance_mode' => false,
+            'maintenance_message' => 'Hệ thống đang được bảo trì. Vui lòng quay lại sau.',
+        ]);
 
         return response()->json([
-            'data' => $setting->value
+            'data' => $data
         ]);
     }
 

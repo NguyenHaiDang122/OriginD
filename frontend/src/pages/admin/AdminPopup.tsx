@@ -3,13 +3,15 @@ import { getPopupSettings, updatePopupSettings } from "../../services/settingApi
 import type { PopupSettings } from "../../services/settingApi";
 import GlassCard from "../../components/common/GlassCard";
 
+const DEFAULT_POPUP_SETTINGS: PopupSettings = {
+  isActive: false,
+  title: "",
+  content: "",
+  hideDurationHours: 1,
+};
+
 export default function AdminPopup() {
-  const [settings, setSettings] = useState<PopupSettings>({
-    isActive: false,
-    title: "",
-    content: "",
-    hideDurationHours: 1,
-  });
+  const [settings, setSettings] = useState<PopupSettings>(DEFAULT_POPUP_SETTINGS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -23,7 +25,9 @@ export default function AdminPopup() {
     try {
       setLoading(true);
       const data = await getPopupSettings();
-      setSettings(data);
+      if (data && typeof data === "object") {
+        setSettings({ ...DEFAULT_POPUP_SETTINGS, ...data });
+      }
     } catch (err: any) {
       setError("Không thể tải cấu hình thông báo. Vui lòng thử lại sau.");
     } finally {
