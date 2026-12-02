@@ -325,7 +325,7 @@ export default function AdminTemplates() {
                 </label>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4">
                 <div className="block">
                   <div className="text-xs text-white/60 mb-1">Thumbnail (File hoặc Link)</div>
                   <div className="flex flex-col gap-2">
@@ -335,13 +335,13 @@ export default function AdminTemplates() {
                       onChange={(e) => setThumbnail(e.target.files?.[0] ?? null)}
                       className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-white/90 text-sm"
                     />
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                       <input
                         type="text"
                         placeholder="Hoặc nhập link ảnh (https://...)"
                         value={typeof thumbnail === 'string' ? thumbnail : ""}
                         onChange={(e) => setThumbnail(e.target.value)}
-                        className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-white/90 text-sm"
+                        className="flex-1 min-w-0 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-white/90 text-sm outline-none focus:border-white/20"
                       />
                       <div className="relative shrink-0">
                         <input 
@@ -359,7 +359,7 @@ export default function AdminTemplates() {
                         <button 
                           type="button" 
                           disabled={uploadingThumb}
-                          className="h-[38px] px-4 inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 text-sm font-semibold text-white/90 hover:bg-white/15 hover:border-white/30 transition shadow-sm disabled:opacity-50 relative z-0"
+                          className="h-[38px] w-full sm:w-auto px-4 inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 text-sm font-semibold text-white/90 hover:bg-white/15 hover:border-white/30 transition shadow-sm disabled:opacity-50 relative z-0 whitespace-nowrap"
                         >
                           {uploadingThumb ? (
                             <><span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> Đang tải...</>
@@ -378,7 +378,7 @@ export default function AdminTemplates() {
                     type="file"
                     accept=".zip,.html,.htm,application/zip,text/html"
                     onChange={(e) => setZipFile(e.target.files?.[0] ?? null)}
-                    className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-white/90"
+                    className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-white/90 text-sm"
                   />
                 </label>
               </div>
@@ -643,7 +643,7 @@ export default function AdminTemplates() {
                     }}
                     className="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-white/90"
                   />
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                     <input
                       type="text"
                       placeholder="Hoặc nhập link ảnh (https://...)"
@@ -652,7 +652,7 @@ export default function AdminTemplates() {
                         setEditThumbnail(e.target.value);
                         setEditThumbnailPreview(e.target.value);
                       }}
-                      className="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-white/90"
+                      className="flex-1 min-w-0 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-white/90 outline-none focus:border-white/30"
                     />
                     <div className="relative shrink-0">
                       <input 
